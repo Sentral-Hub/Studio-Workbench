@@ -1,0 +1,49 @@
+name: Fishing Wharf test build
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Sentralis-Labs/Lumenburrow-Foundry
+          ref: 7bdb2dd75810f22dd7c710936b46ee0b2e8850f9
+          path: foundry
+          persist-credentials: false
+          sparse-checkout: |
+            engines/roblox/wharf
+            catalog
+            portable/brinehook
+            portable/brinebell
+      - name: Assemble and render the two layouts
+        working-directory: foundry
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1-mesa-dev libgl1-mesa-dri
+          python3 -m pip install --only-binary=:all: moderngl==5.12.0 glcontext==3.0.0 numpy==2.2.6 Pillow==11.3.0
+          python3 ../wharf/build.py
+      - name: Compile extracted scripts and exercise pot and sales
+        run: |
+          git init "$RUNNER_TEMP/luau"
+          git -C "$RUNNER_TEMP/luau" fetch --depth=1 https://github.com/luau-lang/luau.git e190754565fd9aae95d81007902fe184193b0689
+          git -C "$RUNNER_TEMP/luau" checkout --detach FETCH_HEAD
+          cmake -S "$RUNNER_TEMP/luau" -B "$RUNNER_TEMP/compiler" -DLUAU_BUILD_TESTS=OFF
+          cmake --build "$RUNNER_TEMP/compiler" --target Luau.Compile.CLI Luau.Repl.CLI -j 3
+          cd foundry/build/Fishing-Wharf
+          cp ../../../wharf/test.luau scripts/
+          "$RUNNER_TEMP/compiler/luau-compile" scripts/*.luau > /dev/null
+          "$RUNNER_TEMP/compiler/luau" scripts/test.luau
+          sha256sum Library.glb Wharf.rbxmx manifest.json individual/*.glb scripts/*.luau > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: fishing-wharf-test
+          path: foundry/build/Fishing-Wharf/
+          retention-days: 3
+          if-no-files-found: error
