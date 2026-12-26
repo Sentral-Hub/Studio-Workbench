@@ -138,6 +138,13 @@ for name,wide in [("Landing",False),("Market",True)]:
     assert ["brinehook.boat",1.8,.178,0] in rows
     assert len(rows)==(12 if wide else 9)
     layouts[name] = rows
+    from PIL import ImageEnhance, ImageFilter
+    camera = 32 if wide else 28
+    hero = study["render"](study["study"](wide), 1536,1536,camera,36,True)
+    hero = ImageEnhance.Contrast(hero).enhance(1.09)
+    hero = ImageEnhance.Color(hero).enhance(1.12)
+    hero = hero.resize((1024,1024),study["Image"].Resampling.LANCZOS)
+    hero.filter(ImageFilter.UnsharpMask(1.3,65,3)).save(previews/(name+"-thumbnail.png"))
 assert set(assets)=={r[0] for rows in layouts.values() for r in rows}
 combine(assets)
 verify_library(assets)
