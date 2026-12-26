@@ -1,6 +1,6 @@
 local advance = require("./Steps")
 local orders = require("./orders")
-assert(#orders == 3)
+assert(#orders == 11)
 for _,route in orders do
     local state={index=1,ready=0,finished=0}
     assert(advance(state,route,2,0)=="Next: step" and state.index==1)
@@ -17,4 +17,4 @@ for _,route in orders do
     advance(state,route,#route,now+10)
     assert(state.finished==1)
 end
-print("Three routes passed order, wait, reset and repeated completion checks")
+print("Eleven routes passed order, wait, reset and repeated completion checks")
