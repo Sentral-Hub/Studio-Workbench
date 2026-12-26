@@ -1,30 +1,23 @@
-# Fishing Wharf Starter Kit · 0.1.0
+# Studio Workbench • Starter kits
 
-Choose **Market** for a six-metre pier with a price board or **Landing** for a compact four-metre dock. Both use the same stationary moored dinghy and timed lobster pot. The sea is a decorative surface with no swimming or buoyancy. Coins and catches last for one player session.
+Download **starter-kits-studio** from the latest successful Starter kit batch run. Extract the zip. Only two files go into Studio. This is a local playtest harness. No cloud upload, command bar or plugin is needed.
 
-## Studio test setup
+1. Open an empty unpublished Baseplate. In Home → Import choose **StarterMeshes.glb**. Turn **Upload to Roblox off**. Keep one Model, individual named meshes, Anchored, Meter, Front and Top. Disable Merge Meshes. In Workspace the imported model must be named **StarterMeshes**. It contains 95 meshes. The scattered grid in Edit mode is expected.
+2. In Explorer right-click **ServerScriptService → Insert → Insert from File** and choose **StarterTests.rbxmx**. Check that StarterTests is a Script directly under ServerScriptService.
+3. Press **Play**, not Run. Pick a destination from the top left. Reopen Starter kits + to switch. The server loads each scene on first use. Stop Play to reset all scenes and player state. To repeat the batch, simply press Play again in the same place.
 
-1. Extract the fishing-wharf-test artifact. Use an empty, unpublished baseplate in an approved Studio session. Move any spawn off the pier to (0, 4, 14) studs. Keep uploads off.
-2. Import Library.glb into Workspace as a single model named Library. Choose Meter at scale 1, Front and Top, anchored and scene origin. Disable mesh merging. Keep the eight mesh names intact. Cancel if the preview offers only a cloud upload.
-3. Insert Wharf.rbxmx into ServerStorage using Insert from File. Confirm its root is the Wharf ModuleScript. Its child Start script is disabled until the installer clones it.
-4. In Edit mode run one command in the command bar.
+If the menu is missing check Output, Play mode and the script location. For missing meshes, reimport without merging or renaming. Use a new baseplate for a new batch. Do not publish the harness or local mesh references.
 
-```lua
-require(game.ServerStorage.Wharf)(workspace.Library, "Market")
-```
+## Test routes
 
-For the smaller version substitute "Landing" in a fresh test place. The installer keeps eight reusable templates and the original library under ServerStorage. The playable model appears under Workspace. Demo Shore can be removed after you supply a replacement shore at 0.90 m above the origin. Keep the 2 m grid, ground pivots and clear shore approach. Do not publish temporary mesh references.
+- **Cozy Village** • Collect a letter, deliver at Orchard Post and spend the stamp. Inspect closed door gaps and swing before testing traversal in both directions. Keep the gate swing clear.
+- **Wharf Market** and **Wharf Landing** • Set the lobster pot, wait four seconds, haul and sell at the counter. Repeat the sale to confirm no double payment. Check prices in Market. The dinghy is moored and the water is decorative.
+- **Harbor Bakery** • Flour cart → oven → cooling rack → roll counter.
+- **Pottery Workshop** • Clay blocks → kick wheel → glaze pail → kiln → drying shelves.
+- **Market Garden** • Tools → compost → watering barrow → vegetable terraces → seedling cloche.
 
-## Play test
+Workshop actions use prompts and per-player step tracking. Props stay static. Try a wrong station and an early pickup, then complete a second order. Check two players independently. The menu teleports only the requesting avatar. Use the harness only for Studio tests.
 
-- Walk from shore down the centre line. Check post clearance and the dinghy line. Verify the boat stays still and the collision surface meets the shore.
-- Try selling with no catch. Set the pot at the seaward end. Check early, then haul after four seconds. Check that a second interaction cannot replace an unsold catch.
-- Sell at the counter once. Expect 3 coins for mackerel, 5 for sea bass or 8 for lobster. A second sale must pay nothing. In Market, compare the price easel feedback with the sale.
-- Repeat with two players and confirm independent catches and balances. Check prompt reach on touch and keyboard. Stop Play and confirm the temporary balance resets.
-- Record the layout, Studio version, file hashes and observed failures for each run. No Studio results are claimed.
+## Provenance
 
-## Source and checks
-
-The [Foundry snapshot](https://github.com/Sentralis-Labs/Lumenburrow-Foundry/tree/7bdb2dd75810f22dd7c710936b46ee0b2e8850f9) supplies Fishing Wharf and Boat, Fish Market Displays and the fit studies. Original artwork is CC0-1.0. Adapted tools and scripts use the accompanying MIT license. See manifest.json for permanent IDs, source hashes, dimensions and placements.
-
-Hosted checks compare the GLB streams, check deck and prop clearance, compile packaged Luau and exercise transaction logic. The four geometry previews omit native parts and prompts. Studio import, movement, rendering and replication require manual testing.
+The batch reads original CC0-1.0 models from pinned Lumenburrow Foundry snapshots 7bdb2dd7 and f71aaa3d. See sources.json for identifiers and hashes. Scripts and tools use the attached MIT license. Thumbnails use actual model geometry and omit engine-only objects. Hosted checks do not establish Studio compatibility. Record observed results separately by layout and SHA256SUMS.
