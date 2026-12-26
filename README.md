@@ -2,7 +2,7 @@
 
 Download **starter-kits-studio** from the latest successful Starter kit batch run. Extract the zip. Only two files go into Studio. This is a local playtest harness. No cloud upload, command bar or plugin is needed.
 
-1. Open an empty unpublished Baseplate. In Home → Import choose **StarterMeshes.glb**. Turn **Upload to Roblox off**. Keep one Model, individual named meshes, Anchored, Meter, Front and Top. Disable Merge Meshes. In Workspace the imported model must be named **StarterMeshes**. It contains 95 meshes. The scattered grid in Edit mode is expected.
+1. Open an empty unpublished Baseplate. In Home → Import choose **StarterMeshes.glb**. Turn **Upload to Roblox off**. Keep one Model, individual named meshes, Anchored, Meter, Front and Top. Disable Merge Meshes. In Workspace the imported model must be named **StarterMeshes**. It contains 151 meshes. The scattered grid in Edit mode is expected.
 2. In Explorer right-click **ServerScriptService → Insert → Insert from File** and choose **StarterTests.rbxmx**. Check that StarterTests is a Script directly under ServerScriptService.
 3. Press **Play**, not Run. Pick a destination from the top left. Reopen Starter kits + to switch. The server loads each scene on first use. Stop Play to reset all scenes and player state. To repeat the batch, simply press Play again in the same place.
 
@@ -16,7 +16,16 @@ If the menu is missing check Output, Play mode and the script location. For miss
 - **Pottery Workshop** • Clay blocks → kick wheel → glaze pail → kiln → drying shelves.
 - **Market Garden** • Tools → compost → watering barrow → vegetable terraces → seedling cloche.
 
-Workshop actions use prompts and per-player step tracking. Props stay static. Try a wrong station and an early pickup, then complete a second order. Check two players independently. The menu teleports only the requesting avatar. Use the harness only for Studio tests.
+- **Cacao Orchard** • Nursery → shade canopy → picking stage → cacao tree.
+- **Cacao Drying Yard** • Hamper → fermentation cascade → drying table → rake → grading bench.
+- **Maple Sugar Camp** • Maple → hanging pail → sled → arch → filter.
+- **Trained Fruit Orchard** • Stake → plum fan → pear trellis → laden apple.
+- **Parcel Depot** • Clerk → feed → scale → diverter → bin by runner → runner.
+- **Night Train Dining** • Hatch → warmer → trolley → table.
+- **Night Train Sleeper** • Rack → basin → blind → berth.
+- **Clockmaker Toy Shop** • Kits → repair bench → drummer bear → stepped display → counter.
+
+The 13 starter kits have 14 destinations. Scroll the menu to see all of them. Couriers appear in their static bind poses. Workshop actions use prompts and per-player step tracking. Props stay static. Try a wrong station and an early pickup, then complete a second order. Check two players independently. The menu teleports only the requesting avatar. Use the harness only for Studio tests.
 
 ## Provenance
 
