@@ -1,6 +1,26 @@
 local screen = script.Parent
 local travel = game:GetService("ReplicatedStorage"):WaitForChild("StarterKitTravel")
 local menu = require(screen.Menu)
+-- Display only this player's current station, including on streamed re-entry.
+local player = game:GetService("Players").LocalPlayer
+local tags = game:GetService("CollectionService")
+local watchers = {}
+local function bind(prompt)
+    if watchers[prompt] then return end
+    local key = prompt:GetAttribute("ProgressKey")
+    if not key then return end
+    local function refresh()
+        prompt.Enabled = (player:GetAttribute(key) or 1)==prompt:GetAttribute("StepIndex")
+    end
+    watchers[prompt] = player:GetAttributeChangedSignal(key):Connect(refresh)
+    refresh()
+end
+tags:GetInstanceRemovedSignal("StarterWorkshopStep"):Connect(function(prompt)
+    if watchers[prompt] then watchers[prompt]:Disconnect() watchers[prompt]=nil end
+end)
+tags:GetInstanceAddedSignal("StarterWorkshopStep"):Connect(bind)
+for _,prompt in tags:GetTagged("StarterWorkshopStep") do bind(prompt) end
+
 local function control(class,text,y)
     local v = Instance.new(class)
     v.BackgroundColor3 = Color3.fromRGB(23,51,60)
