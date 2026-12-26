@@ -41,7 +41,7 @@ art = {
  'Market Garden':('154342','d6e98b',['beanwalk','terrace','watercart']),
  'Cacao Orchard':('153e36','c8df76',['cacao','plantain','platform']),
  'Cacao Drying Yard':('733848','ffcf79',['dryer cover','stair','basket']),
- 'Maple Sugar Camp':('5d2430','ffb357',['tap','sled','arch']),
+ 'Maple Sugar Camp':('5d2430','ffb357',['tap pail','sled','arch']),
  'Trained Fruit Orchard':('1b4941','deec95',['arch','fan','tier']),
  'Parcel Depot':('103e54','80dacc',['feed weigh diverter gate slide bin','clerk','runner']),
  'Night Train Dining':('302247','d99689',['booth linen lamp','trolley','hatch']),
@@ -72,6 +72,10 @@ for index,(name,(dark,bright,groups)) in enumerate(art.items()):
             rows=[r for r in plans[name]['rows'] if r[0].split('.')[1] in group.split()]
             box=[(526,543,702,543,22,24),(213,745,378,365,24,26),(813,742,341,348,-24,24)][i]
         cx,cy,w,h,yaw,pitch=box
+        if group in ('basin','hatch'):
+            yaw+=180
+        if group=='*':
+            pitch=43
         img=render_group(rows,yaw,pitch)
         img.thumbnail((w,h),Image.Resampling.LANCZOS)
         iw,ih=img.size
