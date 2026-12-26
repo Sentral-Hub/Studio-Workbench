@@ -72,12 +72,6 @@ jobs:
           (cd ../village-src && python3 -m engines.roblox.village.build && python3 -m engines.roblox.village.preview)
           python3 ../batch/build.py
           for kit in build/individual-kits/*; do (cd "$kit" && sha256sum -c SHA256SUMS); done
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: kit-covers
-          path: foundry/build/covers/
-          retention-days: 3
-          if-no-files-found: error
       - name: Compile extracted scripts and exercise pot and sales
         run: |
           git init "$RUNNER_TEMP/luau"

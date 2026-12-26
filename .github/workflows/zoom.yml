@@ -1,0 +1,21 @@
+name: Original thumbnail crops
+on:
+  pull_request:
+    paths: ['batch/zoom.py', '.github/workflows/zoom.yml']
+permissions:
+  contents: read
+jobs:
+  zoom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --only-binary=:all: Pillow==11.3.0
+      - run: python3 batch/zoom.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: original-crops
+          path: zoom/
+          retention-days: 3
