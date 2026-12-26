@@ -50,8 +50,8 @@ return function(key, meshes, offset, remote)
     local plan = plans[key]
     local root = Instance.new("Model")
     root.Name = key.." Starter Kit"
-    local pad = block(root,"Floor",metres(9,.24,7),metres(0,-.12,0))
-    pad.Material = if key=="Market Garden" then Enum.Material.Grass else Enum.Material.WoodPlanks
+    local pad = block(root,"Floor",metres(12,.24,11),metres(0,-.12,0))
+    pad.Material = if table.find({"Market Garden","Cacao Orchard","Trained Fruit Orchard","Maple Sugar Camp"},key) then Enum.Material.Grass else Enum.Material.WoodPlanks
     pad.Color = Color3.fromRGB(table.unpack(plan.color))
     pad.Transparency = 0
     local sessions = {}
@@ -62,7 +62,7 @@ return function(key, meshes, offset, remote)
         local obj = template(id,plan.assets[id],meshes[(id:gsub("%.","_"))])
         obj:PivotTo(CFrame.new(metres(x,y,z))*CFrame.Angles(0,math.rad(yaw),0))
         obj.Parent = root
-        objects[id] = obj
+        objects[id] = objects[id] or obj
     end
     for i,step in plan.steps do
         local obj = objects[step[1]]
