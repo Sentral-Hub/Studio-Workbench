@@ -64,6 +64,7 @@ return function(key, meshes, offset, remote)
         obj.Parent = root
         objects[id] = objects[id] or obj
     end
+    local progress = "Workshop_"..key:gsub(" ","_")
     for i,step in plan.steps do
         local obj = objects[step[1]]
         local prompt = Instance.new("ProximityPrompt")
@@ -72,6 +73,9 @@ return function(key, meshes, offset, remote)
         prompt.MaxActivationDistance = 8
         prompt.HoldDuration = .3
         prompt.RequiresLineOfSight = false
+        prompt:SetAttribute("ProgressKey",progress)
+        prompt:SetAttribute("StepIndex",i)
+        prompt:AddTag("StarterWorkshopStep")
         prompt.Parent = obj.Artwork
         prompt.Triggered:Connect(function(player)
             local char = player.Character
@@ -89,7 +93,9 @@ return function(key, meshes, offset, remote)
             if workspace:Raycast(pivot.Position,delta,filter) then return end
             sessions[player] = state
             state.cooldown = now+.45
-            remote:FireClient(player,advance(state,plan.steps,i,now))
+            local message = advance(state,plan.steps,i,now)
+            player:SetAttribute(progress,state.index)
+            remote:FireClient(player,message)
         end)
     end
     root.WorldPivot = CFrame.identity
