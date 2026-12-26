@@ -209,3 +209,4 @@ shutil.copyfile(HERE.parent/"LICENSE",OUT/"LICENSE")
 print("Packaged fourteen menu destinations and",i+1,"script objects")
 
 runpy.run_path(str(HERE/"individual.py"), init_globals=globals().copy())
+runpy.run_path(str(HERE/"covers.py"), init_globals=globals().copy())
