@@ -22,20 +22,31 @@ info.AnchorPoint=Vector2.new(.5,1)
 info.Position=UDim2.new(.5,0,1,-12)
 info.Size=UDim2.new(.7,0,0,48)
 info.Visible=false
+local list=Instance.new("ScrollingFrame")
+list.Name="Destinations"
+list.BackgroundTransparency=1
+list.BorderSizePixel=0
+list.Position=UDim2.fromOffset(0,46)
+list.Size=UDim2.new(0,210,1,-116)
+list.CanvasSize=UDim2.fromOffset(0,#menu*38)
+list.ScrollBarThickness=6
+list.ScrollingDirection=Enum.ScrollingDirection.Y
+list.Parent=screen
 local buttons={}
 local function show(open)
-    for _,v in buttons do v.Visible=open end
+    list.Visible=open
     toggle.Text=if open then "Starter kits   -" else "Starter kits   +"
 end
 for i,row in menu do
-    local button=control("TextButton",row[1],8+i*38)
+    local button=control("TextButton",row[1],(i-1)*38)
+    button.Parent=list
     buttons[i]=button
     button.Activated:Connect(function()
         travel:FireServer(i)
         show(false)
     end)
 end
-toggle.Activated:Connect(function() show(not buttons[1].Visible) end)
+toggle.Activated:Connect(function() show(not list.Visible) end)
 local seq=0
 travel.OnClientEvent:Connect(function(message)
     seq+=1
