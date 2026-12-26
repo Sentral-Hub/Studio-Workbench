@@ -18,6 +18,11 @@ if library and library:IsA("Model") then
             meshes[obj.Name] = obj
         end
     end
+    local count=0
+    for _ in meshes do count+=1 end
+    if not issue and count~=151 then
+        issue=("Expected 151 meshes, found %d. Import StarterMeshes without merging."):format(count)
+    end
     library.Parent = storage
 else
     issue = "Import StarterMeshes.glb as one model named StarterMeshes in Workspace."
@@ -90,6 +95,7 @@ local function join(player)
     screen.ResetOnSpawn = false
     script.Menu:Clone().Parent = screen
     script.Selector:Clone().Parent = screen
+    if issue then warn(issue) end
     screen.Parent = gui
 end
 Players.PlayerAdded:Connect(join)
