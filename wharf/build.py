@@ -11,12 +11,19 @@ HERE = Path(__file__).resolve().parent
 OUT = Path("build/Fishing-Wharf")
 OUT.mkdir(parents=True)
 study = runpy.run_path("engines/roblox/wharf/fit.py")
-shutil.copytree("build/wharf-fit",OUT/"previews")
+previews = OUT/"previews"
+previews.mkdir()
+for image in Path("build/wharf-fit").glob("*.png"):
+    shutil.copyfile(image,previews/image.name)
+assert len(list(previews.glob("*.png"))) == 4
+report = previews/"fit.json"
+report.write_text(json.dumps(study["report"],indent=2)+chr(10))
+assert json.loads(report.read_text()) == study["report"]
 (OUT/"individual").mkdir()
 
 
 def chunk(kind,data):
-    data += (b" " if kind == b"JSON" else b"\\0") * (-len(data)%4)
+    data += (b" " if kind == b"JSON" else bytes(1)) * (-len(data)%4)
     return struct.pack("<I",len(data))+kind+data
 
 
@@ -29,7 +36,9 @@ def combine(records):
         raw = (OUT/row["individual"]).read_bytes()
         n = struct.unpack_from("<I",raw,12)[0]
         src = json.loads(raw[20:20+n])
-        doc["materials"] = src["materials"]
+        assert len(src["meshes"]) == 1 and len(src["meshes"][0]["primitives"]) == 1
+        assert "indices" not in src["meshes"][0]["primitives"][0]
+        assert doc.setdefault("materials",src["materials"]) == src["materials"]
         for view in src["bufferViews"]:
             view["byteOffset"] += len(binary)
         for acc in src["accessors"]:
@@ -101,7 +110,12 @@ def package(records, rows):
     for obj in ET.parse(target).iter("Item"):
         props = obj.find("Properties")
         name = props.find("string").text
-        (scripts/(name+".luau")).write_text(props.find("ProtectedString").text)
+        source = props.find("ProtectedString").text
+        if name == "Plan":
+            assert json.loads(source.split("[==[",1)[1].split("]==]",1)[0]) == dict(assets=data,layouts=rows)
+        if name == "Start":
+            assert props.find("bool").text == "true"
+        (scripts/(name+".luau")).write_text(source)
     assert len(list(scripts.glob("*.luau"))) == 4
 
 
