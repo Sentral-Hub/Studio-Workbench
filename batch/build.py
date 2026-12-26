@@ -207,3 +207,5 @@ shutil.copyfile(HERE.parent/"README.md",OUT/"START-HERE.md")
 shutil.copyfile(HERE.parent/"LICENSE",OUT/"LICENSE")
 (OUT/"sources.json").write_text(json.dumps({k:{p:r[p] for p in ("file","sha256","source","license","version")} for k,r in assets.items()},indent=2))
 print("Packaged fourteen menu destinations and",i+1,"script objects")
+
+runpy.run_path(str(HERE/"individual.py"), init_globals=globals().copy())
