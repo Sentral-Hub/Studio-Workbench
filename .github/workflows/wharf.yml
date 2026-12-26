@@ -37,6 +37,7 @@ jobs:
             engines/roblox/village
             source
             tools
+            quality
             catalog
             styles/cozy
             portable/village
@@ -51,7 +52,7 @@ jobs:
             portable/petalshop
             portable/graftshop
             portable/cupule
-      - name: Assemble and render the two layouts
+      - name: Assemble and render six destinations
         working-directory: foundry
         run: |
           sudo apt-get update -qq
