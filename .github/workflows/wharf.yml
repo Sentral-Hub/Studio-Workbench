@@ -62,7 +62,7 @@ jobs:
             portable/petalshop
             portable/graftshop
             portable/cupule
-      - name: Assemble and render six destinations
+      - name: Assemble and render fourteen destinations
         working-directory: foundry
         run: |
           sudo apt-get update -qq
