@@ -39,6 +39,7 @@ jobs:
             tools
             catalog
             styles/cozy
+            portable/village
             portable/lockhouse
             portable/pearbell
             portable/postroom
