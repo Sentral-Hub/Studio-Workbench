@@ -62,6 +62,12 @@ jobs:
             portable/petalshop
             portable/graftshop
             portable/cupule
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b8b8910fbf81d7def87b60df8b6f8968ac08bd9d
+          path: baseline
+          persist-credentials: false
+          sparse-checkout: batch
       - name: Assemble and render fourteen destinations
         working-directory: foundry
         run: |
@@ -70,7 +76,7 @@ jobs:
           python3 -m pip install --only-binary=:all: moderngl==5.12.0 glcontext==3.0.0 numpy==2.2.6 Pillow==11.3.0
           python3 ../wharf/build.py
           (cd ../village-src && python3 -m engines.roblox.village.build && python3 -m engines.roblox.village.preview)
-          python3 ../batch/build.py
+          python3 ../batch/audit.py
           for kit in build/individual-kits/*; do (cd "$kit" && sha256sum -c SHA256SUMS); done
       - name: Compile extracted scripts and exercise pot and sales
         run: |
@@ -82,6 +88,7 @@ jobs:
           "$RUNNER_TEMP/compiler/luau-compile" foundry/build/batch-scripts/*.luau > /dev/null
           "$RUNNER_TEMP/compiler/luau" foundry/build/batch-scripts/test.luau
           "$RUNNER_TEMP/compiler/luau" village-src/engines/roblox/village/errands_test.luau
+          "$RUNNER_TEMP/compiler/luau" foundry/build/runtime-tests/verify.luau
           cd foundry/build/Fishing-Wharf
           cp ../../../wharf/test.luau scripts/
           "$RUNNER_TEMP/compiler/luau-compile" scripts/*.luau > /dev/null
@@ -91,92 +98,7 @@ jobs:
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: starter-kits-studio
-          path: foundry/build/StarterTests/
-          retention-days: 3
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Cozy-Village
-          path: foundry/build/individual-kits/Cozy-Village/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Fishing-Wharf
-          path: foundry/build/individual-kits/Fishing-Wharf/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Harbor-Bakery
-          path: foundry/build/individual-kits/Harbor-Bakery/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Pottery-Workshop
-          path: foundry/build/individual-kits/Pottery-Workshop/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Market-Garden
-          path: foundry/build/individual-kits/Market-Garden/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Cacao-Orchard
-          path: foundry/build/individual-kits/Cacao-Orchard/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Cacao-Drying-Yard
-          path: foundry/build/individual-kits/Cacao-Drying-Yard/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Maple-Sugar-Camp
-          path: foundry/build/individual-kits/Maple-Sugar-Camp/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Trained-Fruit-Orchard
-          path: foundry/build/individual-kits/Trained-Fruit-Orchard/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Parcel-Depot
-          path: foundry/build/individual-kits/Parcel-Depot/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Night-Train-Dining
-          path: foundry/build/individual-kits/Night-Train-Dining/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Night-Train-Sleeper
-          path: foundry/build/individual-kits/Night-Train-Sleeper/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Clockmaker-Toy-Shop
-          path: foundry/build/individual-kits/Clockmaker-Toy-Shop/
-          retention-days: 3
-          if-no-files-found: error
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: all-starter-kits
-          path: foundry/build/kit-archives/
+          name: reviewed-workshops
+          path: foundry/build/workshop-review/
           retention-days: 3
           if-no-files-found: error

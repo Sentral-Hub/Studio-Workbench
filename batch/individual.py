@@ -51,20 +51,31 @@ def workshop(path,name,plan):
     local remote=Instance.new("RemoteEvent")
     remote.Name="Feedback"
     remote.Parent=root
-    for _,child in script:GetChildren() do
-        local copy=child:Clone()
-        copy.Parent=root
-        if copy:IsA("Script") then copy.Enabled=true end
+    -- Geometry and collision data belong to the installer only.
+    local scripts = Instance.new("Folder")
+    scripts.Name = "Scripts"
+    scripts.Parent = root
+    local function install(name, class)
+        local source = assert(script:FindFirstChild(name), name)
+        assert(source.ClassName == class and #source:GetChildren() == 0, name)
+        local copy = source:Clone()
+        copy.Parent = scripts
+        return copy
     end
+    install("Steps", "ModuleScript")
+    install("Route", "ModuleScript")
+    install("Orders", "Script").Enabled = true
+    install("StationUI", "Script").Enabled = true
     library.Parent=game:GetService("ServerStorage")
     root.Parent=workspace
     return root
 end
 '''
-    server = '''local root=script.Parent
+    server = '''local scripts = script.Parent
+local root = scripts.Parent
 local Players=game:GetService("Players")
-local advance=require(root.Steps)
-local plan=require(root.Plan)
+local advance = require(script.Parent.Steps)
+local route = require(script.Parent.Route)
 local remote=root.Feedback
 local sessions={}
 Players.PlayerRemoving:Connect(function(player) sessions[player]=nil end)
@@ -75,7 +86,9 @@ for _,prompt in root:GetDescendants() do
         local progress=prompt:GetAttribute("ProgressKey")
 '''
     server += work[work.index("        prompt.Triggered"):work.index("    root.WorldPivot")]+"end\n"
-    client = '''local root=script.Parent
+    server = server.replace("advance(state,plan.steps,i,now)", "advance(state,route,i,now)")
+    assert "plan." not in server
+    client = '''local root=script.Parent.Parent
 local player=game:GetService("Players").LocalPlayer
 local remote=root:WaitForChild("Feedback")
 local screen=Instance.new("ScreenGui")
@@ -100,6 +113,12 @@ end
     client += selector[selector.index("local seq="):].replace("travel.OnClientEvent","remote.OnClientEvent")
     module=item(xml,name,installer)
     item(module,"Plan",'return game:GetService("HttpService"):JSONDecode([==['+json.dumps(plan)+']==])')
+    # Keep only human-readable station order, prompt labels and delays at runtime.
+    route = ["-- Station ID, action and delay in seconds", "return {"]
+    for station,label,delay in plan["steps"]:
+        assert isinstance(delay,int) and delay >= 0
+        route.append("    {" + ", ".join(json.dumps(x,ensure_ascii=False) for x in (station,label,delay)) + "},")
+    item(module,"Route","\n".join(route+["}", ""]))
     item(module,"Steps",(HERE/"Steps.luau").read_text())
     item(module,"Orders",server,"Script")
     item(module,"StationUI",client,"Script",True)
