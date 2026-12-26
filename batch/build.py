@@ -33,29 +33,27 @@ def combine(records):
         assert len(src["meshes"]) == 1 and len(src["meshes"][0]["primitives"]) == 1
         assert "indices" not in src["meshes"][0]["primitives"][0]
         assert doc.setdefault("materials",src["materials"]) == src["materials"]
-        # Keep bind-pose artwork only for this static prop library.
-        if "skins" in src:
-            attrs = src["meshes"][0]["primitives"][0]["attributes"]
-            for field in ("JOINTS_0","WEIGHTS_0"):
-                attrs.pop(field,None)
-            assert set(attrs.values())=={0,1,2}
-            src["accessors"]=src["accessors"][:3]
-            src["bufferViews"]=src["bufferViews"][:3]
-        for view in src["bufferViews"]:
-            view["byteOffset"] += len(binary)
-        for acc in src["accessors"]:
-            acc["bufferView"] += len(doc["bufferViews"])
         obj = src["meshes"][0]
         attr = obj["primitives"][0]["attributes"]
-        for field in attr:
-            attr[field] += len(doc["accessors"])
-        doc["accessors"].extend(src["accessors"])
-        doc["bufferViews"].extend(src["bufferViews"])
+        for field in ("JOINTS_0","WEIGHTS_0"):
+            attr.pop(field,None)
+        assert {"POSITION","NORMAL","COLOR_0"} <= attr.keys(),key
+        for field,index in attr.items():
+            acc = src["accessors"][index].copy()
+            view = src["bufferViews"][acc["bufferView"]].copy()
+            start = 28+n+view.get("byteOffset",0)
+            view["byteOffset"] = len(binary)
+            binary.extend(raw[start:start+view["byteLength"]])
+            binary.extend(bytes((-len(binary))%4))
+            acc["bufferView"] = len(doc["bufferViews"])
+            attr[field] = len(doc["accessors"])
+            doc["bufferViews"].append(view)
+            doc["accessors"].append(acc)
         obj["name"] = key.replace(".","_")
         doc["meshes"].append(obj)
         doc["nodes"].append(dict(mesh=i,name=obj["name"],translation=[(i%10)*6,0,(i//10)*7]))
         doc["scenes"][0]["nodes"].append(i)
-        binary.extend(raw[28+n:])
+
     doc["buffers"] = [dict(byteLength=len(binary))]
     payload = chunk(b"JSON",json.dumps(doc).encode())+chunk(b"BIN\0",binary)
     (OUT/"Library.glb").write_bytes(struct.pack("<4sII",b"glTF",2,len(payload)+12)+payload)
@@ -81,7 +79,7 @@ def verify_library(records):
             offset = 28+n+view["byteOffset"]
             old_index = src["meshes"][0]["primitives"][0]["attributes"][field]
             old = src["bufferViews"][src["accessors"][old_index]["bufferView"]]
-            start = 28+m+old["byteOffset"]
+            start = 28+m+old.get("byteOffset",0)
             assert raw[offset:offset+view["byteLength"]] == original[start:start+old["byteLength"]], key
 
 
@@ -137,7 +135,20 @@ for i,(name,(pack,color,steps)) in enumerate(specs.items()):
             file = Path(row["file"])
             assets[ident] = dict(row,individual=str(file.resolve()))
             info[ident] = {field:row[field] for field in ("name","dimensions_m","bounds_m","collision_boxes_m")}
-            renderer["meshes"][ident] = renderer["geometry"](file)
+            if group=="couriers":
+                raw=file.read_bytes()
+                size=struct.unpack_from("<I",raw,12)[0]
+                doc=json.loads(raw[20:20+size])
+                attrs=doc["meshes"][0]["primitives"][0]["attributes"]
+                def stream(field):
+                    acc=doc["accessors"][attrs[field]]
+                    view=doc["bufferViews"][acc["bufferView"]]
+                    assert acc["componentType"]==5126
+                    return renderer["np"].frombuffer(raw,"<f4",acc["count"]*3,28+size+view.get("byteOffset",0)+acc.get("byteOffset",0)).reshape(-1,3)
+                renderer["meshes"][ident]=[stream(k) for k in ("POSITION","NORMAL","COLOR_0")]
+            else:
+                renderer["meshes"][ident] = renderer["geometry"](file)
+    if pack=="parcelmill": rows.reverse()
     route = [[k if "." in k else pack+"."+k,label,delay] for k,label,delay in steps]
     assert all(s[0] in info for s in route)
     plans[name] = dict(rows=rows,color=color,assets=info,steps=route)
