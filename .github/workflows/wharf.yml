@@ -66,7 +66,7 @@ jobs:
         working-directory: foundry
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends fonts-lato libegl1-mesa-dev libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends libegl1-mesa-dev libgl1-mesa-dri
           python3 -m pip install --only-binary=:all: moderngl==5.12.0 glcontext==3.0.0 numpy==2.2.6 Pillow==11.3.0
           python3 ../wharf/build.py
           (cd ../village-src && python3 -m engines.roblox.village.build && python3 -m engines.roblox.village.preview)
@@ -186,4 +186,3 @@ jobs:
           path: foundry/build/kit-archives/
           retention-days: 3
           if-no-files-found: error
-
