@@ -26,6 +26,16 @@ jobs:
             portable/crusthaven
             portable/claywick
             portable/fernwick
+            portable/couriers
+            portable/beanrise
+            portable/podgrove
+            portable/maplesap
+            portable/fruitforms
+            portable/parcelmill
+            portable/buffetcar
+            portable/berth
+            portable/springcase
+            portable/cogpets
             source
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
